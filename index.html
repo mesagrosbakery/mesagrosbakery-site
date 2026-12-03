@@ -119,8 +119,36 @@ footer{text-align:center;background:#2b2119;color:white;padding:25px 15px}.small
 .contact-send{background:#9a5b2d;color:#fff}.contact-close{background:#f0e2d0;color:#2b2119}
 @media(max-width:600px){.contact-modal{margin:10px auto;padding:18px}.contact-actions{flex-direction:column}}
 </style>
+
+<style>
+/* Μόνιμο κουμπί καλαθιού */
+.floating-cart{
+  position:fixed;right:18px;bottom:18px;z-index:9999;
+  width:62px;height:62px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:#7a4b2a;color:#fff;text-decoration:none;
+  font-size:29px;box-shadow:0 4px 16px rgba(0,0,0,.28);
+  border:2px solid #fff;transition:transform .15s ease;
+}
+.floating-cart:active{transform:scale(.94)}
+.floating-cart-count{
+  position:absolute;top:-5px;right:-5px;min-width:25px;height:25px;
+  padding:0 6px;border-radius:20px;background:#d62828;color:#fff;
+  border:2px solid #fff;font:bold 13px Arial,sans-serif;
+  display:flex;align-items:center;justify-content:center;
+}
+@media(max-width:600px){
+  .floating-cart{right:13px;bottom:13px;width:58px;height:58px;font-size:27px}
+}
+</style>
+
 </head>
 <body>
+
+<a href="kalathi.html" class="floating-cart" aria-label="Άνοιγμα καλαθιού παραγγελίας">
+  🛒<span class="floating-cart-count" id="floatingCartCount">0</span>
+</a>
+
 <header>
   <div style="text-align:center;margin-bottom:20px;">
 <h1 style="font-size:36px;margin:0 0 8px;font-weight:800;letter-spacing:1px;">
@@ -1170,6 +1198,7 @@ function addWeightedProductToCart(button, event){
     }
 
     localStorage.setItem("mesagrosCart", JSON.stringify(cart));
+    updateFloatingCartCount();
 
     const oldText = button.innerHTML;
     button.innerHTML = "✓ Προστέθηκε!";
@@ -1213,6 +1242,7 @@ function addCookieChoiceToCart(button, choice, event, fromBanner){
     if(existing){ existing.quantity++; }
     else { cart.push({name: displayName, price: price, quantity: 1}); }
     localStorage.setItem("mesagrosCart", JSON.stringify(cart));
+    updateFloatingCartCount();
     const oldText = button.innerHTML;
     button.innerHTML = "✓ Προστέθηκε!";
     button.style.background = "#4f7d3a";
@@ -1279,6 +1309,7 @@ function addProductToCart(name, price, event) {
         "mesagrosCart",
         JSON.stringify(cart)
     );
+    updateFloatingCartCount();
 
     /* Μικρή επιβεβαίωση */
 
@@ -1350,6 +1381,26 @@ document.getElementById("contactForm").addEventListener("submit",async function(
     button.textContent="📩 ΑΠΟΣΤΟΛΗ ΜΗΝΥΜΑΤΟΣ";
   }
 });
+</script>
+
+
+<script>
+function updateFloatingCartCount(){
+  const badge = document.getElementById("floatingCartCount");
+  if(!badge) return;
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem("mesagrosCart")) || []; }
+  catch(error) { items = []; }
+  const count = items.reduce((total,item) => total + (Number(item.quantity) || 0), 0);
+  badge.textContent = count > 99 ? "99+" : String(count);
+  badge.style.display = count > 0 ? "flex" : "none";
+}
+document.addEventListener("DOMContentLoaded", updateFloatingCartCount);
+window.addEventListener("pageshow", updateFloatingCartCount);
+window.addEventListener("storage", function(event){
+  if(event.key === "mesagrosCart") updateFloatingCartCount();
+});
+updateFloatingCartCount();
 </script>
 
 </body>
